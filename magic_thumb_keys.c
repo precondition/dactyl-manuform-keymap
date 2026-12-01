@@ -274,11 +274,11 @@ void process_magic_key_left(void) {
             break;
 
         case KC_V:
-            // rationale: avoid SKS.
-            // ngram: Ctrl+(Shift+)V⏎
-            // examples: TODO
-            tap_code(KC_ENTER);
-            last_summoned_keycode = KC_ENTER;
+            // rationale: avoid SFB.
+            // ngram: « vb » (TODO%)
+            // examples: « vb » (enter visual mode, go back once), « file.vb », « VB.NET », « VBA »
+            tap_code(KC_B);
+            last_summoned_keycode = KC_B;
             break;
 
         case KC_W:
@@ -680,11 +680,13 @@ void process_magic_key_right(void) {
             break;
 
         case KC_V:
-            // rationale: avoid SFB.
-            // ngram: « vb » (TODO%)
-            // examples: « vb » (enter visual mode, go back once), « file.vb », « VB.NET », « VBA »
-            tap_code(KC_B);
-            last_summoned_keycode = KC_B;
+            // rationale: avoid SKB and SFS.
+            // ngram: Ctrl+(Shift+)V⏎
+            // examples: « ␣<paste>⏎ » with HOMERET held as Ctrl: tapping
+            // HOMERET again would be a SKB, and MAGIC_L would be a left thumb
+            // SFS after the space.
+            tap_code(KC_ENTER);
+            last_summoned_keycode = KC_ENTER;
             break;
 
         case KC_X:
