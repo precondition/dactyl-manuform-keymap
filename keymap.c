@@ -454,6 +454,20 @@ static bool is_within_adaptive_key_term(const keyrecord_t *record) {
         && TIMER_DIFF_16(record->event.time, prev_records[0].event.time) < ADAPTIVE_KEY_TERM;
 }
 
+// Whether the key being pressed should type « n » after L[AEUIOY], for the
+// L[AEUIOY] LAEDER and L[AEUIOY]X adaptive keys. Also after a repeated L,
+// e.g. « fallen ». Not if any of the keys has a mod (held or one-shot), and
+// only within ADAPTIVE_KEY_TERM of the vowel, like the CP CK adaptive swap.
+static bool should_type_n_after_l_vowel(const keyrecord_t *record) {
+    const uint8_t l_index = resolve_prev_rep(1);
+    const bool has_mods = get_mods() | get_oneshot_mods()
+        | prev_mods[0] | prev_mods[1] | prev_mods[l_index];
+    return GET_TAP_KC(prev_keycode(l_index)) == KC_L
+        && is_vowel_keycode(prev_keycode(0))
+        && !has_mods
+        && is_within_adaptive_key_term(record);
+}
+
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 #ifdef CONSOLE_ENABLE
     // Logged at the end of this function, with the layers as they were when
@@ -940,6 +954,17 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     // To eliminate the SFS on the common « i_y » skipgram.
     case KC_X:
     case KC_Y:
+        // Adaptive key: L[AEUIOY]X → L[AEUIOY]N
+        // Same conditions as L[AEUIOY] LAEDER. Never overlaps with the I_X I_Y
+        // swap, which needs an I two keys back rather than an L.
+        if (keycode == KC_X && record->event.pressed && should_type_n_after_l_vowel(record)) {
+            tap_code(KC_N);
+            last_summoned_keycode = KC_N;
+            // Let the magic rules see « n » rather than X.
+            set_last_keycode(KC_N);
+            retv = false;
+            break;
+        }
         if (record->event.pressed
                 && last_input_activity_elapsed() < ADAPTIVE_KEY_TERM
                 && get_last_mods() == get_mods()
@@ -1008,13 +1033,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             // Adaptive key: L[AEUIOY] LAEDER → L[AEUIOY]N
             // E.g. « lan », « len », « lun », « lin », « lon », « lyn ».
             // Also after a repeated L, e.g. « fallen », « pollen ».
-            // Same conditions as the CP CK adaptive swap.
-            const uint8_t l_index = resolve_prev_rep(1);
-            const bool is_after_l_vowel = GET_TAP_KC(prev_keycode(l_index)) == KC_L
-                && is_vowel_keycode(prev_keycode(0));
-            const bool has_mods = mod_state | oneshot_mod_state
-                | prev_mods[0] | prev_mods[1] | prev_mods[l_index];
-            if (is_after_l_vowel && !has_mods && is_within_adaptive_key_term(record)) {
+            if (should_type_n_after_l_vowel(record)) {
                 laeder_keycode = KC_N;
                 last_summoned_keycode = KC_N;
                 // Let the magic rules see « n » rather than LAEDER.
