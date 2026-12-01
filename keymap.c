@@ -966,7 +966,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             break;
         }
         if (record->event.pressed
-                && last_input_activity_elapsed() < ADAPTIVE_KEY_TERM
+                && is_within_adaptive_key_term(record)
                 && get_last_mods() == get_mods()
                 && is_letter_keycode(prev_keycode(0))
                 && GET_TAP_KC(prev_keycode(1)) == KC_I) {
