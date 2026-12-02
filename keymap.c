@@ -463,7 +463,7 @@ static bool is_within_adaptive_key_term(const keyrecord_t *record) {
 }
 
 // Whether the key being pressed should type « n » after L[AEUIOY], for the
-// L[AEUIOY] LAEDER and L[AEUIOY]X adaptive keys. Also after a repeated L,
+// L[AEUIOY] LAEDER adaptive key. Also after a repeated L,
 // e.g. « fallen ». Shift is allowed on any of the keys, e.g. « Lan », « LAN »,
 // and the summoned « n » follows the current Shift. Not if any of the keys has
 // another mod (held or one-shot), and only within ADAPTIVE_KEY_TERM of the
@@ -966,17 +966,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     // To eliminate the SFS on the common « i_y » skipgram.
     case KC_X:
     case KC_Y:
-        // Adaptive key: L[AEUIOY]X → L[AEUIOY]N
-        // Same conditions as L[AEUIOY] LAEDER. Never overlaps with the I_X I_Y
-        // swap, which needs an I two keys back rather than an L.
-        if (keycode == KC_X && record->event.pressed && should_type_n_after_l_vowel(record)) {
-            tap_code(KC_N);
-            last_summoned_keycode = KC_N;
-            // Let the magic rules see « n » rather than X.
-            set_last_keycode(KC_N);
-            retv = false;
-            break;
-        }
         if (record->event.pressed
                 && is_within_adaptive_key_term(record)
                 && get_last_mods() == get_mods()
