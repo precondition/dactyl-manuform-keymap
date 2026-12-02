@@ -464,12 +464,14 @@ static bool is_within_adaptive_key_term(const keyrecord_t *record) {
 
 // Whether the key being pressed should type « n » after L[AEUIOY], for the
 // L[AEUIOY] LAEDER and L[AEUIOY]X adaptive keys. Also after a repeated L,
-// e.g. « fallen ». Not if any of the keys has a mod (held or one-shot), and
-// only within ADAPTIVE_KEY_TERM of the vowel, like the CP CK adaptive swap.
+// e.g. « fallen ». Shift is allowed on any of the keys, e.g. « Lan », « LAN »,
+// and the summoned « n » follows the current Shift. Not if any of the keys has
+// another mod (held or one-shot), and only within ADAPTIVE_KEY_TERM of the
+// vowel, like the CP CK adaptive swap.
 static bool should_type_n_after_l_vowel(const keyrecord_t *record) {
     const uint8_t l_index = resolve_prev_rep(1);
-    const bool has_mods = get_mods() | get_oneshot_mods()
-        | prev_mods[0] | prev_mods[1] | prev_mods[l_index];
+    const bool has_mods = (get_mods() | get_oneshot_mods()
+        | prev_mods[0] | prev_mods[1] | prev_mods[l_index]) & ~MOD_MASK_SHIFT;
     return GET_TAP_KC(prev_keycode(l_index)) == KC_L
         && is_vowel_keycode(prev_keycode(0))
         && !has_mods
