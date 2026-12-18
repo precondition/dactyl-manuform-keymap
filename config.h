@@ -42,6 +42,12 @@
 // keys defined as a part of a macro/custom keycode.
 #define KEY_SEQ_DELAY 10
 
+// Time between the press and release of the taps that type a dead key and the
+// key it combines with. Accents get garbled without it, especially over Remote
+// Desktop. Only these taps use it: a global TAP_CODE_DELAY would block every
+// tap_code(), so long magic sequences would make quick key taps get lost.
+#define DEAD_KEY_TAP_DELAY 30
+
 // The second key must be pressed within ADAPTIVE_KEY_TERM milliseconds of the
 // last input activity for the adaptive key functionality to take effect.
 // Applies to adaptive swaps as well.

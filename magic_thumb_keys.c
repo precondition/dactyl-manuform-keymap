@@ -478,9 +478,9 @@ void process_magic_key_right(void) {
                     // rationale: avoid SFB.
                     // ngram: « f" » (TODO%)
                     // examples: « f"python interpolated f-string" »
-                    tap_code16(KC_DOUBLE_QUOTE);
+                    tap_code16_delay(KC_DOUBLE_QUOTE, DEAD_KEY_TAP_DELAY);
                     if (base_dead_keys) {
-                        tap_code(KC_SPACE);
+                        tap_code_delay(KC_SPACE, DEAD_KEY_TAP_DELAY);
                     }
                     last_summoned_keycode = KC_DOUBLE_QUOTE;
                     break;
@@ -570,9 +570,9 @@ void process_magic_key_right(void) {
             // ngram: « m␣" » (TODO%)
             // examples: « git commit -m "msg" »
             tap_code(KC_SPACE);
-            tap_code16(KC_DOUBLE_QUOTE);
+            tap_code16_delay(KC_DOUBLE_QUOTE, DEAD_KEY_TAP_DELAY);
             if (base_dead_keys) {
-                tap_code(KC_SPACE);
+                tap_code_delay(KC_SPACE, DEAD_KEY_TAP_DELAY);
             }
             last_summoned_keycode = KC_DOUBLE_QUOTE;
             break;
