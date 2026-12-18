@@ -315,7 +315,7 @@ static uint8_t last_oneshot_mods = 0;
 
 // Whether this key is KC_SPC repeated by QK_REP and should type « _ »:
 // repeating an underscore (one-shot Shift + KC_SPC) or a repeated space.
-// Otherwise QK_REP + KC_SPC is the fzf Ctrl+T shortcut.
+// Otherwise QK_REP + KC_SPC pastes.
 static bool is_rep_space_underscore(uint16_t keycode) {
     return keycode == KC_SPC && get_repeat_key_count() > 0
         && (last_oneshot_mods || get_repeat_key_count() > 1);
@@ -520,20 +520,12 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 if (is_rep_space_underscore(keycode)) {
                     tap_code16(KC_UNDS);
                 } else {
-                    // Terminal commands like « vim path/to/file », « chd
-                    // path/to/dir » caused regular right index finger SFS
-                    // because I typically use the Ctrl+T shell shortcut from
-                    // fzf to insert a file path in the console but both Ctrl
-                    // and KC_T/HOME_T are on index fingers. To work around
-                    // this, I came up with the idea of triggering the
-                    // __fzf_select() command by pressing KC_SPACE (home left
-                    // thumb) + QK_REP (outer left pinky). I never need to
-                    // repeat space and this has the added benefit of
-                    // eliminating a SFS *and* the need to hold down a (home
-                    // row) modifier key.
-                    tap_code16(C(KC_T));  // CTRL-T - Open fzf and paste the
-                                          // selected file path(s) into the
-                                          // command line
+                    // Repeating space is never needed so QK_REP + KC_SPACE
+                    // pastes instead: « command <pasted output>⏎ » is
+                    // frequent. It used to open fzf with Ctrl+T, but typing
+                    // « vim path/to/file » with a home row Ctrl is less
+                    // common and less annoying.
+                    tap_code16(PASTE);
                 }
                 retv = false;
                 break;
