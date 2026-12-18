@@ -766,12 +766,23 @@ void process_magic_key_right(void) {
             break;
 
         case KC_QUOTE:
-            // rationale: avoid SFB.
-            // ngram: « 'h » (0.00944%)
-            // examples: « aujourd'hui »,  « l'histoire »,  « l'heure »,  « l'hypothèse »
-            tap_code(KC_H);
-            last_summoned_keycode = KC_H;
+        {
+            // rationale: typing reduction.
+            // ngram: « '<paste>' » or « "<paste>" »
+            // examples: « git commit -m '<paste>' »,  « grep "<paste>" »
+            /*
+             * Replaces « 'h » (0.00944%), which was only there to avoid a SFB.
+             * Shift + KC_QUOTE types « " », so close with the same quote.
+             */
+            const uint16_t quote = prev_mods[0] & MOD_MASK_SHIFT ? KC_DOUBLE_QUOTE : KC_QUOTE;
+            tap_code16(PASTE);
+            tap_code16_delay(quote, DEAD_KEY_TAP_DELAY);
+            if (base_dead_keys) {
+                tap_code_delay(KC_SPACE, DEAD_KEY_TAP_DELAY);
+            }
+            last_summoned_keycode = quote;
             break;
+        }
 
         case KC_ESC:
             // rationale: avoid SFS and reduce typing.
