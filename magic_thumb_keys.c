@@ -441,12 +441,26 @@ void process_magic_key_right(void) {
             break;
 
         case KC_D:
-            // rationale: avoid SFS.
-            // ngram: « dev » (TODO%)
-            // examples: « devoir »,  « devrait »,  « develop »,  « devant », « device »
-            tap_code(KC_E);
-            tap_code(KC_V);
-            last_summoned_keycode = KC_V;
+            if ((penultimate_keycode == KC_N || penultimate_keycode == HOME_N) && prev_keycode(2) == KC_U) {
+                // rationale: typing reduction.
+                // ngram: « understand » (TODO%)
+                // examples: « understand »,  « understanding »,  « misunderstand »
+                tap_code(KC_E);
+                tap_code(KC_R);
+                tap_code(KC_S);
+                tap_code(KC_T);
+                tap_code(KC_A);
+                tap_code(KC_N);
+                tap_code(KC_D);
+                last_summoned_keycode = KC_D;
+            } else {
+                // rationale: avoid SFS.
+                // ngram: « dev » (TODO%)
+                // examples: « devoir »,  « devrait »,  « develop »,  « devant », « device »
+                tap_code(KC_E);
+                tap_code(KC_V);
+                last_summoned_keycode = KC_V;
+            }
             break;
 
         case KC_F:
