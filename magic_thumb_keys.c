@@ -454,12 +454,24 @@ void process_magic_key_right(void) {
                 tap_code(KC_D);
                 last_summoned_keycode = KC_D;
             } else {
-                // rationale: avoid SFS.
-                // ngram: « dev » (TODO%)
-                // examples: « devoir »,  « devrait »,  « develop »,  « devant », « device »
+                // rationale: typing & typo reduction.
+                // ngram: « description » (TODO%)
+                // examples: « description »,  « descriptions »
+                /*
+                 * Replaces « dev »: its SFS is not too bad whereas « description »
+                 * is a lot more frequent and annoying to type.
+                 */
                 tap_code(KC_E);
-                tap_code(KC_V);
-                last_summoned_keycode = KC_V;
+                tap_code(KC_S);
+                tap_code(KC_C);
+                tap_code(KC_R);
+                tap_code(KC_I);
+                tap_code(KC_P);
+                tap_code(KC_T);
+                tap_code(KC_I);
+                tap_code(KC_O);
+                tap_code(KC_N);
+                last_summoned_keycode = KC_N;
             }
             break;
 
