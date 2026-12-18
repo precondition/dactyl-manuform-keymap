@@ -36,6 +36,17 @@ void summon_same_finger_home_key(const keypos_t keypos) {
 // with a space, so last_summoned_keycode cannot tell them apart.
 static bool has_summoned_git = false;
 
+// Type n backticks. The backtick is a dead key on some layouts, hence the
+// delay and the space.
+static void tap_backticks(uint8_t n) {
+    for (uint8_t i = 0; i < n; ++i) {
+        tap_code_delay(KC_GRAVE, DEAD_KEY_TAP_DELAY);
+        if (base_dead_keys) {
+            tap_code_delay(KC_SPACE, DEAD_KEY_TAP_DELAY);
+        }
+    }
+}
+
 void process_magic_key_left(void) {
     const uint16_t penultimate_keycode = prev_keycode(1) == MAGIC_L || prev_keycode(1) == MAGIC_R ? last_summoned_keycode : prev_keycode(1);
     switch (prev_keycode(0)) {
@@ -359,6 +370,23 @@ void process_magic_key_left(void) {
             tap_code(KC_LEFT);
             tap_code(KC_LEFT);
             last_summoned_keycode = KC_LEFT;
+            break;
+
+        case KC_GRAVE:
+            // rationale: typing reduction.
+            // ngram: « ```⇧⏎<paste>⇧⏎``` »
+            // examples: pasting code in a Markdown code block in a chat box
+            /*
+             * Shift+Enter makes a new line without sending the message in chat
+             * apps. On MAGIC_L rather than MAGIC_R because the backtick is
+             * typed on SYM, held with the right thumb.
+             */
+            tap_backticks(2);
+            tap_code16(S(KC_ENTER));
+            tap_code16(PASTE);
+            tap_code16(S(KC_ENTER));
+            tap_backticks(3);
+            last_summoned_keycode = KC_GRAVE;
             break;
 
         case KC_TILDE:
